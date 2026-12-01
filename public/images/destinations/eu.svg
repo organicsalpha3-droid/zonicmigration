@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480">
+  <path fill="#039" d="M0 0h640v480H0z"/>
+  <g fill="#fc0" transform="translate(320 240)">
+    <circle cx="0" cy="-140" r="14"/>
+    <circle cx="70" cy="-121" r="14"/>
+    <circle cx="121" cy="-70" r="14"/>
+    <circle cx="140" cy="0" r="14"/>
+    <circle cx="121" cy="70" r="14"/>
+    <circle cx="70" cy="121" r="14"/>
+    <circle cx="0" cy="140" r="14"/>
+    <circle cx="-70" cy="121" r="14"/>
+    <circle cx="-121" cy="70" r="14"/>
+    <circle cx="-140" cy="0" r="14"/>
+    <circle cx="-121" cy="-70" r="14"/>
+    <circle cx="-70" cy="-121" r="14"/>
+  </g>
+</svg>

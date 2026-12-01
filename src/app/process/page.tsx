@@ -1,218 +1,166 @@
+"use client";
+
 import React from "react";
+import Link from "next/link";
 import Image from "next/image";
-import type { Metadata } from "next";
 import { siteConfig, getWhatsAppUrl } from "@/config/site";
-import ProcessTimeline from "@/components/home/ProcessTimeline";
 import CtaBanner from "@/components/home/CtaBanner";
 import RevealOnScroll from "@/components/ui/RevealOnScroll";
 import {
-  FileSearch,
-  MessagesSquare,
-  FolderCheck,
-  Send,
+  ArrowRight,
   CheckCircle2,
-  AlertCircle,
-  ArrowUpRight,
+  Clock,
+  ShieldCheck,
+  FileCheck,
+  Users,
+  Award,
 } from "lucide-react";
-
-export const metadata: Metadata = {
-  title: "Our 4-Step Process — Structured Immigration Advisory",
-  description: "Learn how Zonic Migration guides your application from Free Assessment to Final Application Guidance with total transparency.",
-};
 
 const DETAILED_STEPS = [
   {
     step: 1,
-    title: "Free Assessment",
-    subtitle: "Understanding Your Profile",
-    description: "We evaluate your current qualifications, educational credentials, work experience, age, and destination preferences to establish preliminary legal pathways.",
-    deliverables: [
-      "Initial eligibility check",
-      "Identification of feasible visa classes",
-      "Transparent assessment of statutory constraints",
-    ],
-    clientAction: "Provide accurate resume and brief overview of goals via WhatsApp or consultation form.",
+    stepNumber: "01",
+    title: "Free Initial Consultation",
+    summary: "Establish your eligibility baseline without financial obligation.",
+    image: "/images/process/step1-consultation.webp",
+    whatYouProvide: "CV/Resume, educational certificates, target destination preference, and travel history.",
+    whatZonicDelivers: "Preliminary qualification check against prevailing shortage occupation codes and points thresholds.",
+    timeframe: "Within 2 Hours",
   },
   {
     step: 2,
-    title: "Consultation",
-    subtitle: "Strategic Option Mapping",
-    description: "We conduct an in-depth advisory session to compare viable immigration streams, financial thresholds, official quota limits, and processing timelines.",
-    deliverables: [
-      "Customized roadmap tailored to your timeline",
-      "Cost breakdown and government fee transparency",
-      "Analysis of primary applicant and dependent eligibility",
-    ],
-    clientAction: "Select your preferred pathway and confirm commitment to procedural requirements.",
+    stepNumber: "02",
+    title: "Profile Evaluation & Eligibility Assessment",
+    summary: "In-depth scoring matrix analysis and evidentiary strategy.",
+    image: "/images/process/step2-checklist.webp",
+    whatYouProvide: "Detailed employment reference letters, salary slips, bank statements, and English proficiency test scores.",
+    whatZonicDelivers: "Formal statutory roadmap outlining viable visa streams, point projections, and risk mitigation advice.",
+    timeframe: "2 to 3 Business Days",
   },
   {
     step: 3,
-    title: "Documentation",
-    subtitle: "Rigorous Audit & Portfolio Assembly",
-    description: "Our documentation specialists review every supporting certificate, bank confirmation, credential evaluation, and identity document to ensure alignment with statutory standards.",
-    deliverables: [
-      "Comprehensive document checklist",
-      "Format and translation verification",
-      "Audit for common discrepancy pitfalls",
-    ],
-    clientAction: "Gather official records and submit copies for verification.",
+    stepNumber: "03",
+    title: "Strategic Planning & Documentation",
+    summary: "Meticulous dossier assembly and multi-point audit.",
+    image: "/images/process/step3-documents.webp",
+    whatYouProvide: "Civil identity documents, police clearances, medical certificates, and apostilled translations.",
+    whatZonicDelivers: "Comprehensive document verification to ensure zero formatting errors, missing evidence, or discrepancies.",
+    timeframe: "1 to 2 Weeks",
   },
   {
     step: 4,
-    title: "Application Guidance",
-    subtitle: "Submission & Post-Filing Support",
-    description: "We guide you through the formal filing process with the designated sovereign portal or embassy, providing assistance with biometrics appointments and follow-up communications.",
-    deliverables: [
-      "Application dossier review",
-      "Embassy / biometrics booking guidelines",
-      "Interview preparation guidance where applicable",
-    ],
-    clientAction: "Attend biometric appointments and await sovereign processing results.",
+    stepNumber: "04",
+    title: "Application Filing & Legal Representation",
+    summary: "Compliant formal submission with sovereign immigration authorities.",
+    image: "/images/process/step4-passport.webp",
+    whatYouProvide: "Biometric enrolment attendance at authorized visa application centre (VFS/TLScontact).",
+    whatZonicDelivers: "Official application lodgement, legal cover letter drafting, government fee remittance, and consular correspondence.",
+    timeframe: "Per Sovereign Quota",
+  },
+  {
+    step: 5,
+    stepNumber: "05",
+    title: "Visa Approval & Relocation Assistance",
+    summary: "Celebrating your positive outcome and preparing your arrival.",
+    image: "/images/process/step5-plane.webp",
+    whatYouProvide: "Passport submission for vignette stamping or digital eVisa biometric registration.",
+    whatZonicDelivers: "Visa grant verification, compliance briefing, pre-departure orientation, and relocation assistance.",
+    timeframe: "Immediate on Decision",
   },
 ];
 
 export default function ProcessPage() {
   return (
-    <div className="pt-20 sm:pt-32">
-      {/* Editorial Header */}
-      <section className="bg-[#F7F5F0] pb-10 sm:pb-16 lg:pb-24 border-b border-[#E7EAEC]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 items-center">
-            <div className="lg:col-span-7 space-y-4 sm:space-y-6">
-              <RevealOnScroll variant="up">
-                <div className="space-y-4 sm:space-y-6">
-                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-[#E7EAEC]">
-                    <span className="text-xs font-semibold uppercase tracking-wider text-[#7B9EAE]">
-                      Our Process
-                    </span>
-                  </div>
+    <div className="pt-24 sm:pt-32 bg-white">
+      {/* Hero Header */}
+      <section className="relative bg-[#0B1930] py-16 sm:py-24 text-white overflow-hidden">
+        <div className="absolute inset-0 opacity-20 pointer-events-none bg-[radial-gradient(#78B9F5_1px,transparent_1px)] [background-size:24px_24px]" />
 
-                  <h1 className="font-display text-2xl sm:text-4xl md:text-5xl lg:text-6xl font-bold text-[#29333A] tracking-tight leading-tight text-balance">
-                    A Four-Step Framework Built on Clarity.
-                  </h1>
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-4">
+          <RevealOnScroll variant="fade">
+            <span className="inline-block px-3.5 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-xs font-semibold text-white">
+              The Zonic Methodology
+            </span>
+          </RevealOnScroll>
 
-                  <p className="text-sm sm:text-base lg:text-lg text-[#4A5964] leading-relaxed text-pretty">
-                    We remove ambiguity from international immigration. By adhering to a rigorous, structured methodology, we help you prepare a compliant, audit-ready application without unnecessary guesswork.
-                  </p>
-                </div>
-              </RevealOnScroll>
-            </div>
+          <RevealOnScroll variant="left" delay={50}>
+            <h1 className="font-display text-3xl sm:text-5xl lg:text-6xl font-extrabold text-white tracking-tight leading-tight text-balance">
+              Your Immigration Journey, <span className="text-[#78B9F5]">Made Simple</span>
+            </h1>
+          </RevealOnScroll>
 
-            {/* Editorial Feature Image */}
-            <div className="lg:col-span-5">
-              <RevealOnScroll variant="scale" delay={100}>
-                <div className="relative h-56 sm:h-72 lg:h-80 rounded-2xl sm:rounded-3xl overflow-hidden border border-[#E7EAEC] shadow-card group">
-                  <Image
-                    src="/images/editorial/advisory-meeting.webp"
-                    alt="Zonic Migration Advisory Process"
-                    fill
-                    priority
-                    className="object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
-                    sizes="(max-width: 1024px) 100vw, 40vw"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#111417]/70 via-[#111417]/15 to-transparent pointer-events-none" />
-                  <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between text-white">
-                    <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/20 backdrop-blur-md border border-white/25 text-xs font-medium">
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#A9C1D0]" />
-                      <span>Methodical Consultation</span>
-                    </div>
-                    <span className="text-xs text-[#A9C1D0] font-mono tracking-wider font-semibold">STRUCTURED</span>
-                  </div>
-                </div>
-              </RevealOnScroll>
-            </div>
-          </div>
+          <RevealOnScroll variant="up" delay={100}>
+            <p className="text-sm sm:text-base text-gray-300 max-w-2xl mx-auto leading-relaxed font-normal">
+              A transparent, 5-stage roadmap designed to eliminate bureaucratic uncertainty,
+              prevent avoidable refusals, and guide you with confidence from first consultation to arrival.
+            </p>
+          </RevealOnScroll>
         </div>
       </section>
 
-      {/* Visual Timeline Section */}
-      <ProcessTimeline isFullPage={true} />
+      {/* Step by Step Breakdown */}
+      <section className="py-16 sm:py-24 bg-white">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+          {DETAILED_STEPS.map((item, idx) => (
+            <RevealOnScroll key={item.step} variant="up" delay={idx * 40}>
+              <div className="bg-[#F4F6F8] rounded-3xl p-6 sm:p-8 border border-[#E7EAEC] flex flex-col md:flex-row gap-6 sm:gap-8 items-center">
+                {/* Image */}
+                <div className="relative w-full md:w-56 h-44 rounded-2xl overflow-hidden shrink-0 border border-[#DCE7EE] shadow-sm">
+                  <Image
+                    src={item.image}
+                    alt={item.title}
+                    fill
+                    className="object-cover"
+                    sizes="(max-width: 768px) 100vw, 250px"
+                  />
+                  <span className="absolute top-2.5 left-2.5 px-3 py-1 rounded-full bg-white text-[#0B1930] text-xs font-mono font-bold shadow-md">
+                    {item.stepNumber}
+                  </span>
+                </div>
 
-      {/* Detailed Step-by-Step Breakdown */}
-      <section className="py-12 sm:py-16 lg:py-20 bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <RevealOnScroll variant="up">
-            <div className="max-w-3xl mx-auto text-center space-y-3 sm:space-y-4 mb-10 sm:mb-16">
-              <h2 className="font-display text-2xl sm:text-3xl lg:text-4xl font-bold text-[#29333A] tracking-tight text-balance">
-                What to Expect at Each Stage
-              </h2>
-              <p className="text-sm sm:text-base text-[#4A5964] text-pretty">
-                Clear expectations build reliable outcomes. Here is what we deliver and what is required from you at every phase.
-              </p>
-            </div>
-          </RevealOnScroll>
-
-          <div className="space-y-6 sm:space-y-8 max-w-4xl mx-auto">
-            {DETAILED_STEPS.map((s) => (
-              <RevealOnScroll key={s.step} variant="up" delay={s.step * 60}>
-                <div
-                  className="group relative bg-gradient-to-b from-white via-[#FCFAF7] to-[#FAF8F5] rounded-2xl sm:rounded-3xl p-5 sm:p-7 lg:p-8 border border-[#E7EAEC] hover:border-[#A9C1D0]/80 card-refined card-lift overflow-hidden transition-all duration-300"
-                >
-                  {/* Top Subtle Hairline Accent */}
-                  <div className="absolute top-0 inset-x-6 sm:inset-x-8 h-[2px] bg-gradient-to-r from-transparent via-[#A9C1D0]/50 to-transparent group-hover:via-[#7B9EAE] transition-all duration-300" />
-
-                  <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 mb-4">
-                    <div className="flex items-center gap-3">
-                      <span className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#29333A] text-white flex items-center justify-center font-bold text-xs sm:text-sm">
-                        {s.step}
-                      </span>
-                      <div>
-                        <h3 className="font-display text-lg sm:text-xl font-bold text-[#29333A] text-balance">
-                          {s.title}
-                        </h3>
-                        <span className="text-xs text-[#7B9EAE] font-semibold">
-                          {s.subtitle}
-                        </span>
-                      </div>
-                    </div>
-
-                    <a
-                      href={getWhatsAppUrl(`Hello Zonic Migration, I am interested in Step ${s.step} (${s.title}). Please advise on next steps.`)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#29333A] hover:text-[#7B9EAE] transition-colors self-start sm:self-auto py-1 tap-feedback active:scale-95"
-                    >
-                      <span>Initiate Step {s.step}</span>
-                      <ArrowUpRight className="w-3.5 h-3.5" />
-                    </a>
+                {/* Content */}
+                <div className="flex-1 space-y-3 text-left">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h3 className="font-display text-lg sm:text-xl font-bold text-[#14243A]">
+                      {item.title}
+                    </h3>
+                    <span className="text-xs font-semibold text-[#78B9F5] flex items-center gap-1">
+                      <Clock className="w-3.5 h-3.5" />
+                      {item.timeframe}
+                    </span>
                   </div>
 
-                  <p className="text-xs sm:text-sm text-[#4A5964] leading-relaxed mb-5 sm:mb-6 text-pretty">
-                    {s.description}
+                  <p className="text-xs sm:text-sm text-[#667382]">
+                    {item.summary}
                   </p>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4 pt-4 border-t border-[#E7EAEC]">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-[#E7EAEC] text-xs">
                     <div>
-                      <h4 className="text-xs font-bold uppercase tracking-wider text-[#111417] mb-2">
-                        Our Deliverables:
-                      </h4>
-                      <ul className="space-y-1.5">
-                        {s.deliverables.map((item, idx) => (
-                          <li key={idx} className="flex items-start gap-2 text-xs text-[#29333A]">
-                            <CheckCircle2 className="w-3.5 h-3.5 text-[#7B9EAE] shrink-0 mt-0.5" />
-                            <span className="leading-snug">{item}</span>
-                          </li>
-                        ))}
-                      </ul>
+                      <span className="font-bold text-[#14243A] block mb-1">
+                        Client Contribution:
+                      </span>
+                      <p className="text-[#667382] leading-relaxed">
+                        {item.whatYouProvide}
+                      </p>
                     </div>
-
-                    <div className="bg-white p-3 sm:p-3.5 rounded-xl border border-[#E7EAEC]">
-                      <h4 className="text-xs font-bold uppercase tracking-wider text-[#111417] mb-1">
-                        Applicant Contribution:
-                      </h4>
-                      <p className="text-xs text-[#4A5964] leading-relaxed text-pretty">
-                        {s.clientAction}
+                    <div>
+                      <span className="font-bold text-[#78B9F5] block mb-1">
+                        Zonic Deliverable:
+                      </span>
+                      <p className="text-[#14243A] font-medium leading-relaxed">
+                        {item.whatZonicDelivers}
                       </p>
                     </div>
                   </div>
                 </div>
-              </RevealOnScroll>
-            ))}
-          </div>
+              </div>
+            </RevealOnScroll>
+          ))}
         </div>
       </section>
 
-    <CtaBanner />
-  </div>
-);
+      {/* Video CTA Banner */}
+      <CtaBanner />
+    </div>
+  );
 }

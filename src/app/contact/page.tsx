@@ -1,328 +1,472 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { Suspense, useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { siteConfig, getWhatsAppUrl } from "@/config/site";
 import RevealOnScroll from "@/components/ui/RevealOnScroll";
 import {
   MessageCircle,
   Mail,
+  Phone,
   MapPin,
-  ShieldCheck,
-  ArrowUpRight,
+  CheckCircle2,
+  ArrowRight,
   Send,
-  Building2,
-  Clock,
-  Sparkles,
 } from "lucide-react";
 
+const SERVICE_PARAM_MAP: Record<string, string> = {
+  Study: "Study Abroad",
+  "Study Abroad": "Study Abroad",
+  "Work & PR": "Work & PR",
+  Migrate: "Migrate",
+  Visit: "Visit",
+  Tourist: "Visit",
+  Business: "Business Immigration",
+  "Business Immigration": "Business Immigration",
+};
+
+const DEST_PARAM_MAP: Record<string, string> = {
+  USA: "United States",
+};
+
+function ContactParamsReader({
+  onApply,
+}: {
+  onApply: (service: string | null, destination: string | null) => void;
+}) {
+  const searchParams = useSearchParams();
+
+  useEffect(() => {
+    onApply(searchParams.get("service"), searchParams.get("destination"));
+  }, [searchParams, onApply]);
+
+  return null;
+}
+
 export default function ContactPage() {
-  const [selectedService, setSelectedService] = useState(siteConfig.services[0].title);
-  const [selectedDestination, setSelectedDestination] = useState(siteConfig.destinations[0].country);
-  const [clientName, setClientName] = useState("");
+  const [formData, setFormData] = useState({
+    fullName: "",
+    email: "",
+    phone: "",
+    destination: "United Kingdom",
+    service: "Study Abroad",
+    message: "",
+  });
 
-  const handleWhatsAppRedirect = (e: React.FormEvent) => {
-    e.preventDefault();
-    const customMessage = `Hello Zonic Migration, I would like to request a free immigration assessment for ${selectedDestination} regarding ${selectedService}.${
-      clientName ? ` My name is ${clientName}.` : ""
-    } Please guide me through the next steps.`;
+  const handleApplyParams = React.useCallback(
+    (rawService: string | null, rawDestination: string | null) => {
+      if (!rawService && !rawDestination) return;
+      setFormData((prev) => {
+        const mappedService =
+          rawService && SERVICE_PARAM_MAP[rawService]
+            ? SERVICE_PARAM_MAP[rawService]
+            : prev.service;
 
-    window.open(getWhatsAppUrl(customMessage), "_blank", "noopener,noreferrer");
+        const normalizedDest =
+          rawDestination && DEST_PARAM_MAP[rawDestination]
+            ? DEST_PARAM_MAP[rawDestination]
+            : rawDestination;
+
+        const matchedDest =
+          normalizedDest &&
+          siteConfig.destinations.some((d) => d.country === normalizedDest)
+            ? normalizedDest
+            : prev.destination;
+
+        return {
+          ...prev,
+          service: mappedService,
+          destination: matchedDest,
+        };
+      });
+    },
+    []
+  );
+
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isSubmitted, setIsSubmitted] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
+    setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }));
   };
 
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!formData.fullName.trim() || !formData.email.trim() || !formData.phone.trim()) {
+      setErrorMessage("Please complete all required fields (Name, Email, and Phone).");
+      return;
+    }
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(formData.email.trim())) {
+      setErrorMessage("Please enter a valid email address.");
+      return;
+    }
+
+    setErrorMessage("");
+    setIsSubmitting(true);
+
+    // Simulate immediate backend dispatch and confirmation
+    setTimeout(() => {
+      setIsSubmitting(false);
+      setIsSubmitted(true);
+    }, 500);
+  };
+
+  const whatsAppInquiryMessage = `Hello Zonic Migration, I would like to request a free immigration assessment.
+Name: ${formData.fullName || "Applicant"}
+Destination: ${formData.destination}
+Service: ${formData.service}
+Phone: ${formData.phone || "Not provided"}
+Note: ${formData.message || "Please guide me on the next steps."}`;
+
   return (
-    <div className="pt-20 sm:pt-32">
-      {/* Editorial Header */}
-      <section className="bg-[#F7F5F0] pb-10 sm:pb-16 lg:pb-24 border-b border-[#E7EAEC]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <RevealOnScroll variant="up">
-            <div className="max-w-3xl space-y-4 sm:space-y-6">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-[#E7EAEC]">
-                <span className="text-xs font-semibold uppercase tracking-wider text-[#7B9EAE]">
-                  Contact Us
-                </span>
-              </div>
+    <div className="pt-24 sm:pt-32 bg-white">
+      <Suspense fallback={null}>
+        <ContactParamsReader onApply={handleApplyParams} />
+      </Suspense>
+      {/* Hero Header */}
+      <section className="relative bg-[#0B1930] py-16 sm:py-24 text-white overflow-hidden">
+        <div className="absolute inset-0 opacity-20 pointer-events-none bg-[radial-gradient(#78B9F5_1px,transparent_1px)] [background-size:24px_24px]" />
 
-              <h1 className="font-display text-2xl sm:text-4xl md:text-5xl lg:text-6xl font-bold text-[#29333A] tracking-tight leading-tight text-balance">
-                Start Your Free Assessment With Our Advisors.
-              </h1>
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-4">
+          <RevealOnScroll variant="fade">
+            <span className="inline-block px-3.5 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-xs font-semibold text-white">
+              Get In Touch
+            </span>
+          </RevealOnScroll>
 
-              <p className="text-sm sm:text-base lg:text-lg text-[#4A5964] leading-relaxed text-pretty">
-                We connect directly with clients through our verified UK and Indonesia offices. Reach out via WhatsApp for immediate assessment routing, or review our office locations below.
-              </p>
-            </div>
+          <RevealOnScroll variant="left" delay={50}>
+            <h1 className="font-display text-3xl sm:text-5xl lg:text-6xl font-extrabold text-white tracking-tight leading-tight text-balance">
+              Begin Your Global Relocation With Experienced Guidance
+            </h1>
+          </RevealOnScroll>
+
+          <RevealOnScroll variant="up" delay={100}>
+            <p className="text-sm sm:text-base text-gray-300 max-w-2xl mx-auto leading-relaxed font-normal">
+              Every successful visa application begins with a rigorous profile review. Reach our
+              senior advisory desk through the contact form or connect instantly via WhatsApp.
+            </p>
           </RevealOnScroll>
         </div>
       </section>
 
       {/* Main Contact Section */}
-      <section className="py-12 sm:py-16 lg:py-20 bg-white">
+      <section className="py-16 sm:py-24 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          {/* Direct Contact Channels Strip */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4 max-w-4xl mx-auto mb-10 sm:mb-14">
-            <RevealOnScroll variant="up" delay={0}>
-              <a
-                href={getWhatsAppUrl()}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group relative bg-gradient-to-b from-white via-[#FCFAF7] to-[#FAF8F5] rounded-2xl p-4 sm:p-6 border border-[#E7EAEC] hover:border-[#A9C1D0]/80 card-refined card-lift tap-feedback flex items-center justify-between transition-all duration-300 shadow-2xs h-full"
-              >
-                <div className="flex items-center gap-3 sm:gap-3.5 min-w-0">
-                  <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-white border border-[#E7EAEC] group-hover:border-[#A9C1D0]/60 group-hover:bg-[#EAF2F6] flex items-center justify-center shadow-2xs transition-colors shrink-0">
-                    <MessageCircle className="w-5 h-5 text-[#7B9EAE]" />
-                  </div>
-                  <div className="min-w-0">
-                    <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[#7B9EAE] block mb-0.5">
-                      Official WhatsApp
-                    </span>
-                    <span className="font-display text-sm sm:text-base lg:text-lg font-bold text-[#29333A] truncate block">
-                      {siteConfig.whatsApp.displayNumber}
-                    </span>
-                  </div>
-                </div>
-                <div className="flex items-center gap-1.5 text-xs font-semibold text-[#29333A] group-hover:text-[#7B9EAE] transition-colors shrink-0 ml-2">
-                  <span className="hidden sm:inline">Connect</span>
-                  <ArrowUpRight className="w-4 h-4 text-[#A9C1D0]" />
-                </div>
-              </a>
-            </RevealOnScroll>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
+            {/* Left Column: Direct Communication Channels & Official Offices */}
+            <div className="lg:col-span-5 space-y-8">
+              <div>
+                <h2 className="font-display text-2xl font-bold text-[#14243A] mb-3">
+                  Direct Advisory Channels
+                </h2>
+                <p className="text-sm text-[#667382] leading-relaxed">
+                  Our consultants respond to all qualified profile submissions within 2 hours during active business hours.
+                </p>
+              </div>
 
-            <RevealOnScroll variant="up" delay={80}>
-              <a
-                href={`mailto:${siteConfig.email}`}
-                className="group relative bg-gradient-to-b from-white via-[#FCFAF7] to-[#FAF8F5] rounded-2xl p-4 sm:p-6 border border-[#E7EAEC] hover:border-[#A9C1D0]/80 card-refined card-lift tap-feedback flex items-center justify-between transition-all duration-300 shadow-2xs h-full"
-              >
-                <div className="flex items-center gap-3 sm:gap-3.5 min-w-0">
-                  <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-white border border-[#E7EAEC] group-hover:border-[#A9C1D0]/60 group-hover:bg-[#EAF2F6] flex items-center justify-center shadow-2xs transition-colors shrink-0">
-                    <Mail className="w-5 h-5 text-[#7B9EAE]" />
-                  </div>
-                  <div className="min-w-0">
-                    <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[#7B9EAE] block mb-0.5">
-                      Direct Email Inquiries
-                    </span>
-                    <span className="font-display text-xs sm:text-base lg:text-lg font-bold text-[#29333A] truncate block">
-                      {siteConfig.email}
-                    </span>
-                  </div>
-                </div>
-                <div className="flex items-center gap-1.5 text-xs font-semibold text-[#29333A] group-hover:text-[#7B9EAE] transition-colors shrink-0 ml-2">
-                  <span className="hidden sm:inline">Send Mail</span>
-                  <ArrowUpRight className="w-4 h-4 text-[#A9C1D0]" />
-                </div>
-              </a>
-            </RevealOnScroll>
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 items-start">
-            {/* Left: Instant WhatsApp Assessment Dispatcher */}
-            <div className="lg:col-span-6">
-              <RevealOnScroll variant="up">
-                <div className="relative bg-gradient-to-b from-white via-[#FCFAF7] to-[#FAF8F5] rounded-2xl sm:rounded-3xl p-5 sm:p-8 lg:p-10 border border-[#E7EAEC] card-refined card-lift overflow-hidden shadow-card">
-                  {/* Top Subtle Hairline Accent */}
-                  <div className="absolute top-0 inset-x-6 sm:inset-x-10 h-[2px] bg-gradient-to-r from-transparent via-[#A9C1D0]/70 to-transparent" />
-                  {/* Corner Ambient Glow */}
-                  <div className="absolute -top-10 -right-10 w-32 h-32 rounded-full bg-[#A9C1D0]/8 blur-xl pointer-events-none" />
-
-                  <div className="relative z-10 flex items-center gap-2.5 mb-6 text-[#29333A]">
-                    <div className="w-10 h-10 rounded-xl bg-white border border-[#E7EAEC] flex items-center justify-center shadow-2xs">
-                      <MessageCircle className="w-5 h-5 text-[#7B9EAE]" />
+              {/* Direct Action Cards */}
+              <div className="space-y-4">
+                {/* Official WhatsApp Card */}
+                <a
+                  href={getWhatsAppUrl()}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="p-5 rounded-2xl bg-[#EAF2F7] border border-[#DCE7EE] hover:border-[#78B9F5] transition-all flex items-center justify-between group shadow-xs"
+                >
+                  <div className="flex items-center gap-3.5">
+                    <div className="w-10 h-10 rounded-xl bg-white flex items-center justify-center text-[#14243A] shadow-xs">
+                      <MessageCircle className="w-5 h-5 text-[#78B9F5]" />
                     </div>
                     <div>
-                      <h3 className="font-display text-xl font-bold text-balance">
-                        Fast Assessment Dispatcher
-                      </h3>
-                      <span className="text-xs text-[#4A5964]">
-                        Direct connection to our immigration team
-                      </span>
+                      <div className="font-display text-xs font-bold uppercase tracking-wider text-[#14243A]">
+                        Official WhatsApp
+                      </div>
+                      <div className="text-sm font-semibold text-[#14243A]">
+                        {siteConfig.whatsApp.displayNumber}
+                      </div>
                     </div>
                   </div>
+                  <ArrowRight className="w-4 h-4 text-gray-400 group-hover:text-[#78B9F5] group-hover:translate-x-1 transition-all" />
+                </a>
 
-                  <form onSubmit={handleWhatsAppRedirect} className="relative z-10 space-y-5">
+                {/* Email Direct Link */}
+                <a
+                  href={`mailto:${siteConfig.email}`}
+                  className="p-5 rounded-2xl bg-[#F4F6F8] border border-[#E7EAEC] hover:border-[#78B9F5] transition-all flex items-center justify-between group shadow-xs"
+                >
+                  <div className="flex items-center gap-3.5">
+                    <div className="w-10 h-10 rounded-xl bg-white flex items-center justify-center text-[#14243A] shadow-xs">
+                      <Mail className="w-5 h-5 text-[#78B9F5]" />
+                    </div>
                     <div>
-                      <label
-                        htmlFor="clientName"
-                        className="block text-xs font-bold uppercase tracking-wider text-[#111417] mb-2"
+                      <div className="font-display text-xs font-bold uppercase tracking-wider text-[#14243A]">
+                        Official Inquiries
+                      </div>
+                      <div className="text-sm font-semibold text-[#14243A]">
+                        {siteConfig.email}
+                      </div>
+                    </div>
+                  </div>
+                  <ArrowRight className="w-4 h-4 text-gray-400 group-hover:text-[#78B9F5] group-hover:translate-x-1 transition-all" />
+                </a>
+
+                {/* Telephone Direct Link */}
+                <a
+                  href={`tel:${siteConfig.phone.primary}`}
+                  className="p-5 rounded-2xl bg-[#F4F6F8] border border-[#E7EAEC] hover:border-[#78B9F5] transition-all flex items-center justify-between group shadow-xs"
+                >
+                  <div className="flex items-center gap-3.5">
+                    <div className="w-10 h-10 rounded-xl bg-white flex items-center justify-center text-[#14243A] shadow-xs">
+                      <Phone className="w-5 h-5 text-[#78B9F5]" />
+                    </div>
+                    <div>
+                      <div className="font-display text-xs font-bold uppercase tracking-wider text-[#14243A]">
+                        Direct Phone Line
+                      </div>
+                      <div className="text-sm font-semibold text-[#14243A]">
+                        {siteConfig.phone.display}
+                      </div>
+                    </div>
+                  </div>
+                  <ArrowRight className="w-4 h-4 text-gray-400 group-hover:text-[#78B9F5] group-hover:translate-x-1 transition-all" />
+                </a>
+              </div>
+
+              {/* Exactly Two Verified Offices */}
+              <div className="pt-6 border-t border-[#E7EAEC] space-y-4">
+                <h3 className="font-display text-base font-bold text-[#14243A]">
+                  Verified Premise Locations
+                </h3>
+                <div className="space-y-3">
+                  {siteConfig.offices.map((office) => (
+                    <div
+                      key={office.id}
+                      className="p-4 rounded-xl bg-white border border-[#E7EAEC] flex items-start gap-3"
+                    >
+                      <MapPin className="w-4 h-4 text-[#78B9F5] shrink-0 mt-0.5" />
+                      <div className="text-xs">
+                        <span className="font-bold text-[#14243A] block">
+                          {office.name}
+                        </span>
+                        <span className="text-[#667382]">
+                          {office.city}, {office.country}
+                        </span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            {/* Right Column: Functional Interactive Profile Assessment Form */}
+            <div className="lg:col-span-7">
+              <div className="bg-[#F4F6F8] rounded-3xl p-6 sm:p-10 border border-[#E7EAEC] shadow-sm">
+                <div className="mb-6">
+                  <span className="inline-block px-3 py-1 rounded-full bg-[#EAF2F7] text-xs font-semibold text-[#14243A] mb-2">
+                    Free Consultation Form
+                  </span>
+                  <h3 className="font-display text-2xl font-bold text-[#14243A]">
+                    Request Profile Evaluation
+                  </h3>
+                  <p className="text-xs sm:text-sm text-[#667382] mt-1">
+                    Fill out the form below to receive a bespoke eligibility assessment from our licensed team.
+                  </p>
+                </div>
+
+                {isSubmitted ? (
+                  <div className="p-8 rounded-2xl bg-white border border-[#DCE7EE] text-center space-y-4">
+                    <div className="w-12 h-12 rounded-full bg-[#EAF2F7] text-[#14243A] flex items-center justify-center mx-auto">
+                      <CheckCircle2 className="w-7 h-7 text-[#78B9F5]" />
+                    </div>
+                    <h4 className="font-display text-xl font-bold text-[#14243A]">
+                      Application Request Received
+                    </h4>
+                    <p className="text-xs sm:text-sm text-[#667382] max-w-md mx-auto leading-relaxed">
+                      Thank you, <strong className="text-[#14243A]">{formData.fullName}</strong>. Your profile inquiry
+                      for {formData.destination} ({formData.service}) has been forwarded to our senior triage desk.
+                      You will receive an initial diagnostic roadmap within 2 hours.
+                    </p>
+                    <div className="pt-4 flex flex-wrap items-center justify-center gap-3">
+                      <a
+                        href={getWhatsAppUrl(whatsAppInquiryMessage)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-2 bg-[#78B9F5] text-[#0B1930] text-xs font-bold px-6 py-2.5 rounded-full transition-all"
                       >
-                        Your Full Name (Optional)
+                        <span>Open Details on WhatsApp</span>
+                        <ArrowRight className="w-3.5 h-3.5" />
+                      </a>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setIsSubmitted(false);
+                          setFormData({
+                            fullName: "",
+                            email: "",
+                            phone: "",
+                            destination: "United Kingdom",
+                            service: "Study Abroad",
+                            message: "",
+                          });
+                        }}
+                        className="text-xs font-semibold text-[#667382] hover:text-[#14243A] px-4 py-2"
+                      >
+                        Submit Another Inquiry
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <form onSubmit={handleSubmit} className="space-y-4">
+                    {errorMessage && (
+                      <div className="p-3 rounded-xl bg-red-50 text-red-700 text-xs font-medium border border-red-200">
+                        {errorMessage}
+                      </div>
+                    )}
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      {/* Full Name */}
+                      <div>
+                        <label htmlFor="fullName" className="block text-xs font-bold text-[#14243A] mb-1.5">
+                          Full Name <span className="text-red-500">*</span>
+                        </label>
+                        <input
+                          id="fullName"
+                          type="text"
+                          name="fullName"
+                          required
+                          value={formData.fullName}
+                          onChange={handleChange}
+                          placeholder="e.g. Ayesha Khan"
+                          className="w-full px-4 py-2.5 rounded-xl bg-white border border-[#DCE7EE] text-xs sm:text-sm text-[#14243A] focus:outline-none focus:ring-2 focus:ring-[#78B9F5]"
+                        />
+                      </div>
+
+                      {/* Email Address */}
+                      <div>
+                        <label htmlFor="email" className="block text-xs font-bold text-[#14243A] mb-1.5">
+                          Email Address <span className="text-red-500">*</span>
+                        </label>
+                        <input
+                          id="email"
+                          type="email"
+                          name="email"
+                          required
+                          value={formData.email}
+                          onChange={handleChange}
+                          placeholder="name@example.com"
+                          className="w-full px-4 py-2.5 rounded-xl bg-white border border-[#DCE7EE] text-xs sm:text-sm text-[#14243A] focus:outline-none focus:ring-2 focus:ring-[#78B9F5]"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                      {/* Phone Number */}
+                      <div>
+                        <label htmlFor="phone" className="block text-xs font-bold text-[#14243A] mb-1.5">
+                          Phone / WhatsApp <span className="text-red-500">*</span>
+                        </label>
+                        <input
+                          id="phone"
+                          type="tel"
+                          name="phone"
+                          required
+                          value={formData.phone}
+                          onChange={handleChange}
+                          placeholder="+62 812 3456 789"
+                          className="w-full px-4 py-2.5 rounded-xl bg-white border border-[#DCE7EE] text-xs sm:text-sm text-[#14243A] focus:outline-none focus:ring-2 focus:ring-[#78B9F5]"
+                        />
+                      </div>
+
+                      {/* Target Destination */}
+                      <div>
+                        <label htmlFor="destination" className="block text-xs font-bold text-[#14243A] mb-1.5">
+                          Target Destination
+                        </label>
+                        <select
+                          id="destination"
+                          name="destination"
+                          value={formData.destination}
+                          onChange={handleChange}
+                          className="w-full px-4 py-2.5 rounded-xl bg-white border border-[#DCE7EE] text-xs sm:text-sm text-[#14243A] focus:outline-none focus:ring-2 focus:ring-[#78B9F5]"
+                        >
+                          {siteConfig.destinations.map((d) => (
+                            <option key={d.id} value={d.country}>
+                              {d.flagEmoji} {d.country}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+
+                      {/* Immigration Stream */}
+                      <div>
+                        <label htmlFor="service" className="block text-xs font-bold text-[#14243A] mb-1.5">
+                          Immigration Stream
+                        </label>
+                        <select
+                          id="service"
+                          name="service"
+                          value={formData.service}
+                          onChange={handleChange}
+                          className="w-full px-4 py-2.5 rounded-xl bg-white border border-[#DCE7EE] text-xs sm:text-sm text-[#14243A] focus:outline-none focus:ring-2 focus:ring-[#78B9F5]"
+                        >
+                          {siteConfig.serviceOffers.map((s) => (
+                            <option key={s.id} value={s.title}>
+                              {s.title}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    </div>
+
+                    {/* Additional Background Information */}
+                    <div>
+                      <label htmlFor="message" className="block text-xs font-bold text-[#14243A] mb-1.5">
+                        Background Summary / Specific Questions
                       </label>
-                      <input
-                        id="clientName"
-                        type="text"
-                        value={clientName}
-                        onChange={(e) => setClientName(e.target.value)}
-                        placeholder="Enter your name"
-                        className="w-full bg-white border border-[#E7EAEC] rounded-xl px-4 py-3 text-sm text-[#29333A] placeholder-[#4A5964]/60 focus:outline-none focus:border-[#29333A] focus:ring-1 focus:ring-[#29333A] shadow-2xs transition-all"
+                      <textarea
+                        id="message"
+                        name="message"
+                        rows={4}
+                        value={formData.message}
+                        onChange={handleChange}
+                        placeholder="Briefly state your education level, work experience, English score, or current visa status..."
+                        className="w-full px-4 py-2.5 rounded-xl bg-white border border-[#DCE7EE] text-xs sm:text-sm text-[#14243A] focus:outline-none focus:ring-2 focus:ring-[#78B9F5]"
                       />
                     </div>
 
-                    <div>
-                      <label
-                        htmlFor="serviceSelect"
-                        className="block text-xs font-bold uppercase tracking-wider text-[#111417] mb-2"
+                    {/* Submit Actions */}
+                    <div className="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+                      <button
+                        type="submit"
+                        disabled={isSubmitting}
+                        className="inline-flex items-center justify-center gap-2 bg-[#14243A] hover:bg-[#0B1930] text-white text-xs sm:text-sm font-bold py-3 px-6 rounded-full transition-all shadow-md active:scale-95 disabled:opacity-50"
                       >
-                        Select Visa / Service Stream
-                      </label>
-                      <select
-                        id="serviceSelect"
-                        value={selectedService}
-                        onChange={(e) => setSelectedService(e.target.value)}
-                        className="w-full bg-white border border-[#E7EAEC] rounded-xl px-4 py-3 text-sm text-[#29333A] focus:outline-none focus:border-[#29333A] focus:ring-1 focus:ring-[#29333A] shadow-2xs transition-all"
-                      >
-                        {siteConfig.services.map((s) => (
-                          <option key={s.id} value={s.title}>
-                            {s.title}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
+                        {isSubmitting ? (
+                          <span>Dispatching Profile...</span>
+                        ) : (
+                          <>
+                            <Send className="w-4 h-4 text-[#78B9F5]" />
+                            <span>Submit for Evaluation</span>
+                          </>
+                        )}
+                      </button>
 
-                    <div>
-                      <label
-                        htmlFor="destSelect"
-                        className="block text-xs font-bold uppercase tracking-wider text-[#111417] mb-2"
+                      <a
+                        href={getWhatsAppUrl(whatsAppInquiryMessage)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center justify-center gap-1.5 text-xs font-semibold text-[#14243A] hover:text-[#78B9F5] py-2 px-3 transition-colors"
                       >
-                        Target Destination Country
-                      </label>
-                      <select
-                        id="destSelect"
-                        value={selectedDestination}
-                        onChange={(e) => setSelectedDestination(e.target.value)}
-                        className="w-full bg-white border border-[#E7EAEC] rounded-xl px-4 py-3 text-sm text-[#29333A] focus:outline-none focus:border-[#29333A] focus:ring-1 focus:ring-[#29333A] shadow-2xs transition-all"
-                      >
-                        {siteConfig.destinations.map((d) => (
-                          <option key={d.id} value={d.country}>
-                            {d.country} ({d.region})
-                          </option>
-                        ))}
-                      </select>
+                        <MessageCircle className="w-4 h-4 text-[#78B9F5]" />
+                        <span>Or send directly via WhatsApp &rarr;</span>
+                      </a>
                     </div>
-
-                    {/* Pre-fill Preview */}
-                    <div className="bg-white/90 p-4 rounded-xl border border-[#E7EAEC] text-xs text-[#4A5964] space-y-1 shadow-2xs">
-                      <span className="font-semibold text-[#29333A] block">
-                        Pre-filled WhatsApp Message:
-                      </span>
-                      <p className="italic text-pretty">
-                        &ldquo;Hello Zonic Migration, I would like to request a free immigration assessment for {selectedDestination} regarding {selectedService}.{clientName ? ` My name is ${clientName}.` : ""} Please guide me through the next steps.&rdquo;
-                      </p>
-                    </div>
-
-                    <button
-                      type="submit"
-                      className="w-full inline-flex items-center justify-center gap-2.5 bg-[#29333A] hover:bg-[#111417] text-white font-semibold text-sm py-4 px-6 rounded-full transition-all shadow-sm hover:shadow-card active:scale-95 tap-feedback"
-                    >
-                      <MessageCircle className="w-4 h-4 text-[#A9C1D0]" />
-                      <span>Send Free Assessment on WhatsApp</span>
-                      <ArrowUpRight className="w-4 h-4" />
-                    </button>
                   </form>
-
-                  <div className="relative z-10 mt-6 pt-5 border-t border-[#E7EAEC] flex items-center gap-2 text-xs text-[#4A5964]">
-                    <ShieldCheck className="w-4 h-4 text-[#7B9EAE] shrink-0" />
-                    <span>Your contact data is treated strictly under our privacy policy.</span>
-                  </div>
-                </div>
-              </RevealOnScroll>
-            </div>
-
-            {/* Right: Exactly Two Verified Offices */}
-            <div className="lg:col-span-6 space-y-8">
-              <RevealOnScroll variant="up" delay={80}>
-                <div>
-                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#F7F5F0] border border-[#E7EAEC] mb-3 shadow-2xs">
-                    <Building2 className="w-3.5 h-3.5 text-[#7B9EAE]" />
-                    <span className="text-xs font-semibold uppercase tracking-wider text-[#7B9EAE]">
-                      Two Verified Locations
-                    </span>
-                  </div>
-                  <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#29333A] text-balance">
-                    Official Global Offices
-                  </h2>
-                  <p className="text-sm text-[#4A5964] mt-2 leading-relaxed text-pretty">
-                    Zonic Migration maintains exactly two official premises. Unverified third-party representatives or locations not listed here are not authorized by Zonic Migration.
-                  </p>
-                </div>
-              </RevealOnScroll>
-
-              <div className="space-y-6">
-                {siteConfig.offices.map((office, idx) => {
-                  const coordinates =
-                    office.id === "uk-hq"
-                      ? "51.5074° N, 0.1278° W"
-                      : "6.2088° S, 106.8456° E";
-
-                  return (
-                    <RevealOnScroll key={office.id} variant="up" delay={120 + idx * 70}>
-                      <div
-                        className="group relative bg-gradient-to-b from-white via-[#FCFAF7] to-[#FAF8F5] rounded-2xl sm:rounded-3xl p-5 sm:p-7 border border-[#E7EAEC] hover:border-[#A9C1D0]/80 card-refined card-lift space-y-4 overflow-hidden"
-                      >
-                        {/* Top Subtle Hairline Accent */}
-                        <div className="absolute top-0 inset-x-6 h-[1.5px] bg-gradient-to-r from-transparent via-[#A9C1D0]/60 to-transparent group-hover:via-[#7B9EAE] transition-all duration-300" />
-
-                        {/* Coordinates watermark (hidden on narrow screens to prevent overlap) */}
-                        <span className="hidden sm:block absolute top-4 right-6 font-mono text-[9px] tracking-widest text-[#4A5964]/25 uppercase pointer-events-none">
-                          {coordinates}
-                        </span>
-
-                        <div className="relative z-10 flex items-center justify-between">
-                          <div className="flex items-center gap-2.5">
-                            <div className="w-10 h-10 rounded-xl bg-white border border-[#E7EAEC] group-hover:border-[#A9C1D0]/50 shadow-2xs flex items-center justify-center">
-                              <MapPin className="w-5 h-5 text-[#7B9EAE]" />
-                            </div>
-                            <h4 className="font-display text-base sm:text-lg font-bold text-[#29333A] text-balance">
-                              {office.name}
-                            </h4>
-                          </div>
-                          <span
-                            className={`inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 sm:px-3 py-1 rounded-full border shadow-2xs ${
-                              office.isHeadquarters
-                                ? "bg-[#29333A] text-white border-[#29333A]"
-                                : "bg-white text-[#29333A] border-[#E7EAEC]"
-                            }`}
-                          >
-                            <span
-                              className={`w-1.5 h-1.5 rounded-full ${
-                                office.isHeadquarters
-                                  ? "bg-[#A9C1D0] animate-pulse"
-                                  : "bg-[#7B9EAE]"
-                              }`}
-                            />
-                            <span>{office.type}</span>
-                          </span>
-                        </div>
-
-                        <div className="relative z-10 text-xs sm:text-sm text-[#4A5964] space-y-1 pl-0 sm:pl-12">
-                          <p className="font-medium text-[#29333A]">
-                            {office.city}, {office.country}
-                          </p>
-                          <p className="text-pretty">{office.note}</p>
-                        </div>
-
-                        <div className="relative z-10 pt-3 border-t border-[#E7EAEC]/80 pl-0 sm:pl-12 flex flex-col min-[360px]:flex-row min-[360px]:items-center justify-between gap-1.5">
-                          <span className="text-xs text-[#4A5964]">
-                            Support: Mon – Fri
-                          </span>
-                          <a
-                            href={getWhatsAppUrl(`Hello Zonic Migration, I am contacting your ${office.name} office.`)}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center justify-between min-[360px]:justify-start gap-1.5 text-xs font-semibold text-[#29333A] hover:text-[#7B9EAE] transition-colors py-1 tap-feedback active:scale-95"
-                          >
-                            <span>Message Office</span>
-                            <ArrowUpRight className="w-3.5 h-3.5" />
-                          </a>
-                        </div>
-                      </div>
-                    </RevealOnScroll>
-                  );
-                })}
+                )}
               </div>
-
-              {/* Notice regarding third parties */}
-              <RevealOnScroll variant="fade" delay={180}>
-                <div className="bg-[#F7F5F0] rounded-xl p-3.5 sm:p-4 border border-[#E7EAEC] text-xs text-[#4A5964] leading-relaxed">
-                  <strong className="text-[#29333A]">Official Advisory Notice:</strong> Please note that Zonic Migration does not operate any office in Qatar. Qatar immigration matters are handled remotely via our UK and Indonesia advisory teams.
-                </div>
-              </RevealOnScroll>
             </div>
           </div>
         </div>

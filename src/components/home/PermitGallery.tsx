@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import Image from "next/image";
 import { siteConfig } from "@/config/site";
-import { ShieldAlert, Eye, Lock, CheckCircle2, X } from "lucide-react";
+import { Eye, Lock, CheckCircle2, X } from "lucide-react";
 import RevealOnScroll from "@/components/ui/RevealOnScroll";
 
 export default function PermitGallery() {
@@ -16,30 +16,38 @@ export default function PermitGallery() {
   return (
     <section className="py-12 sm:py-16 lg:py-20 bg-[#F7F5F0] border-t border-[#E7EAEC]" id="permits">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Header */}
-        <RevealOnScroll variant="up">
-          <div className="max-w-3xl mx-auto text-center space-y-3 sm:space-y-4 mb-8 sm:mb-14">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-[#E7EAEC]">
+        {/* Header with Left-Slide Heading & Fade-Up Body */}
+        <div className="max-w-3xl mx-auto text-center space-y-3 sm:space-y-4 mb-10 sm:mb-14">
+          <RevealOnScroll variant="fade">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-[#E7EAEC] shadow-2xs">
               <Lock className="w-3.5 h-3.5 text-[#7B9EAE]" />
               <span className="text-xs font-semibold uppercase tracking-wider text-[#7B9EAE]">
                 Client Records & Previews
               </span>
             </div>
+          </RevealOnScroll>
+
+          {/* Heading slides in from left to right */}
+          <RevealOnScroll variant="left" delay={50}>
             <h2 className="font-display text-2xl sm:text-3xl lg:text-4xl font-bold text-[#29333A] tracking-tight text-balance">
               Work Permits & Visas Document Gallery
             </h2>
+          </RevealOnScroll>
+
+          {/* Supporting text fades up */}
+          <RevealOnScroll variant="up" delay={120}>
             <p className="text-xs sm:text-base text-[#4A5964] leading-relaxed text-pretty">
               Previews of genuine work authorizations and residence permits handled by our team. All personal identifying data is permanently redacted to uphold our strict client confidentiality standards.
             </p>
-          </div>
-        </RevealOnScroll>
+          </RevealOnScroll>
+        </div>
 
         {/* Gallery Grid (Compact 6-Card Layout) */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
           {siteConfig.permitSamples.map((permit, idx) => (
             <RevealOnScroll key={permit.id} variant="up" delay={idx * 50}>
               <div
-                className="group relative bg-gradient-to-b from-white via-[#FCFAF7] to-[#FAF8F5] rounded-2xl sm:rounded-3xl p-4 sm:p-6 border border-[#E7EAEC] hover:border-[#A9C1D0]/80 card-refined card-lift tap-feedback flex flex-col justify-between overflow-hidden cursor-pointer active:scale-[0.98] transition-all h-full"
+                className="group relative bg-gradient-to-b from-white via-[#FCFAF7] to-[#FAF8F5] rounded-2xl sm:rounded-3xl p-4.5 sm:p-6 border border-[#E7EAEC] hover:border-[#A9C1D0]/80 card-refined card-corporate-hover tap-feedback flex flex-col justify-between overflow-hidden cursor-pointer active:scale-[0.98] transition-all h-full"
                 onClick={() => setSelectedPermit(permit.id)}
               >
                 {/* Top Subtle Hairline Accent */}
@@ -58,7 +66,7 @@ export default function PermitGallery() {
                       className="object-contain p-2 group-hover:scale-102 transition-transform duration-300 relative z-10"
                     />
                     {/* Hover Overlay */}
-                    <div className="absolute inset-0 z-20 bg-[#29333A]/20 opacity-0 group-hover:opacity-100 backdrop-blur-2xs flex items-center justify-center transition-opacity">
+                    <div className="absolute inset-0 z-20 bg-[#29333A]/25 opacity-0 group-hover:opacity-100 backdrop-blur-2xs flex items-center justify-center transition-opacity">
                       <span className="inline-flex items-center gap-1.5 bg-white text-[#29333A] text-xs font-semibold px-3 py-1.5 rounded-full shadow-md">
                         <Eye className="w-3.5 h-3.5" />
                         <span>Inspect Document</span>
@@ -99,21 +107,6 @@ export default function PermitGallery() {
             </RevealOnScroll>
           ))}
         </div>
-
-        {/* Legal & Privacy Disclosure Notice */}
-        <RevealOnScroll variant="fade" delay={120}>
-          <div className="mt-8 sm:mt-12 bg-white rounded-2xl p-4 sm:p-5 border border-[#E7EAEC] max-w-4xl mx-auto flex items-start gap-3 sm:gap-3.5 shadow-2xs">
-            <ShieldAlert className="w-5 h-5 text-[#7B9EAE] shrink-0 mt-0.5" />
-            <div className="text-xs text-[#4A5964] leading-relaxed space-y-1">
-              <p>
-                <strong className="text-[#29333A]">Privacy & Authenticity Protocol:</strong> In accordance with global data protection statutes and our client privacy covenants, all identifying information—including full names, facial photos, passport numbers, identification digits, signatures, QR codes, and barcodes—has been permanently redacted prior to publication.
-              </p>
-              <p className="text-[10px] sm:text-[11px] text-[#4A5964]/80 text-pretty">
-                *Displayed documents serve as evidentiary samples of authorized visa categories. Zonic Migration is a consultancy and does not issue permits or imply governmental endorsement.
-              </p>
-            </div>
-          </div>
-        </RevealOnScroll>
       </div>
 
       {/* Modal Document Viewer */}

@@ -1,22 +1,9 @@
 import type { Metadata } from "next";
-import { Inter, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import WhatsAppFloat from "@/components/layout/WhatsAppFloat";
 import { siteConfig } from "@/config/site";
-
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-inter",
-  display: "swap",
-});
-
-const plusJakarta = Plus_Jakarta_Sans({
-  subsets: ["latin"],
-  variable: "--font-outfit",
-  display: "swap",
-});
 
 export const metadata: Metadata = {
   title: {
@@ -47,8 +34,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${inter.variable} ${plusJakarta.variable}`}>
-      <body className="font-sans bg-[#F7F5F0] text-[#111417] antialiased selection:bg-[#A9C1D0]/30 selection:text-[#29333A] overflow-x-hidden">
+    <html lang="en">
+      <body className="font-sans bg-white text-[#14243A] antialiased selection:bg-[#78B9F5]/30 selection:text-[#0B1930] overflow-x-hidden">
         <Navbar />
         <main className="min-h-screen overflow-x-hidden">{children}</main>
         <Footer />

@@ -1,95 +1,108 @@
-import React from "react";
-import { siteConfig, getWhatsAppUrl } from "@/config/site";
-import { ArrowUpRight, MessageCircle, ShieldCheck } from "lucide-react";
+"use client";
+
+import React, { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import Image from "next/image";
+import { ArrowRight } from "lucide-react";
 import RevealOnScroll from "@/components/ui/RevealOnScroll";
 
 export default function CtaBanner() {
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    setPrefersReducedMotion(mediaQuery.matches);
+
+    const listener = (e: MediaQueryListEvent) => {
+      setPrefersReducedMotion(e.matches);
+    };
+
+    mediaQuery.addEventListener("change", listener);
+    return () => mediaQuery.removeEventListener("change", listener);
+  }, []);
+
+  useEffect(() => {
+    if (videoRef.current) {
+      if (prefersReducedMotion) {
+        videoRef.current.pause();
+      } else {
+        videoRef.current.play().catch(() => {
+          // Autoplay policy fallback
+        });
+      }
+    }
+  }, [prefersReducedMotion]);
+
   return (
-    <section className="py-12 sm:py-16 lg:py-20 bg-white border-t border-[#E7EAEC]">
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Card near footer: Premium Graphite-to-Slate Gradient with Soft Ice-Blue Ambient Lighting & Flowing Translucent Wave Textures */}
-        <RevealOnScroll variant="up">
-          <div className="relative rounded-2xl sm:rounded-3xl p-6 sm:p-10 lg:p-14 text-white overflow-hidden bg-gradient-to-br from-[#111417] via-[#1A232A] to-[#253038] border border-white/15 shadow-[0_24px_50px_-12px_rgba(17,20,23,0.45),0_8px_20px_-6px_rgba(41,51,58,0.25),inset_0_1px_1.5px_rgba(255,255,255,0.2),inset_0_-1px_1.5px_rgba(0,0,0,0.3)]">
-            {/* Top Subtle Hairline Accent */}
-            <div className="absolute top-0 inset-x-8 sm:inset-x-12 h-[2px] bg-gradient-to-r from-transparent via-[#A9C1D0]/80 to-transparent" />
+    <section id="cta" className="relative py-16 sm:py-24 bg-[#0B1930] text-white overflow-hidden">
+      {/* Moving Video Background Container */}
+      <div className="absolute inset-0 z-0 overflow-hidden">
+        {!prefersReducedMotion ? (
+          <video
+            ref={videoRef}
+            autoPlay
+            loop
+            muted
+            playsInline
+            preload="auto"
+            poster="/images/cta/airplane-sunset-clouds.webp"
+            className="w-full h-full object-cover object-center filter brightness-90 contrast-110"
+          >
+            <source src="/videos/airplane-clouds.webm" type="video/webm" />
+          </video>
+        ) : (
+          <Image
+            src="/images/cta/airplane-sunset-clouds.webp"
+            alt="Airplane wing over sunset clouds"
+            fill
+            className="object-cover object-center"
+            sizes="100vw"
+          />
+        )}
 
-            {/* Soft Ice-Blue Ambient Lighting Spotlights */}
-            <div className="absolute -top-28 -right-28 w-[420px] h-[420px] bg-[#A9C1D0]/18 rounded-full blur-[100px] pointer-events-none" />
-            <div className="absolute -bottom-24 -left-24 w-[380px] h-[380px] bg-[#7B9EAE]/14 rounded-full blur-[90px] pointer-events-none" />
-            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[520px] h-[320px] bg-[#8CAABF]/[0.08] rounded-full blur-[90px] pointer-events-none" />
+        {/* Cinematic Dark Navy Gradient Overlays for Readability */}
+        <div className="absolute inset-0 bg-gradient-to-r from-[#0B1930]/90 via-[#0B1930]/75 to-[#0B1930]/90" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#0B1930] via-transparent to-[#0B1930]/60" />
+      </div>
 
-            {/* Elegant Flowing Translucent Wave Textures */}
-            <div className="absolute inset-0 pointer-events-none overflow-hidden opacity-45">
-              <svg
-                className="absolute w-full h-full object-cover"
-                viewBox="0 0 1000 400"
-                preserveAspectRatio="none"
-                fill="none"
-                xmlns="http://www.w3.org/2000/svg"
-              >
-                <defs>
-                  <linearGradient id="cta-wave-grad-1" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stopColor="#A9C1D0" stopOpacity="0.14" />
-                    <stop offset="50%" stopColor="#FFFFFF" stopOpacity="0.04" />
-                    <stop offset="100%" stopColor="#7B9EAE" stopOpacity="0.12" />
-                  </linearGradient>
-                  <linearGradient id="cta-wave-grad-2" x1="100%" y1="0%" x2="0%" y2="100%">
-                    <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.12" />
-                    <stop offset="50%" stopColor="#A9C1D0" stopOpacity="0.08" />
-                    <stop offset="100%" stopColor="transparent" stopOpacity="0" />
-                  </linearGradient>
-                </defs>
-                {/* Soft flowing wave 1 */}
-                <path
-                  d="M-50,220 C200,320 400,120 700,240 C850,300 950,200 1050,230 L1050,400 L-50,400 Z"
-                  fill="url(#cta-wave-grad-1)"
-                />
-                {/* Delicate translucent wave 2 */}
-                <path
-                  d="M-50,170 C240,270 460,90 740,210 C870,260 970,170 1050,200"
-                  stroke="url(#cta-wave-grad-2)"
-                  strokeWidth="1.5"
-                  strokeDasharray="4 6"
-                />
-                {/* Delicate translucent wave 3 */}
-                <path
-                  d="M-50,280 C180,180 390,300 680,160 C830,95 930,225 1050,175"
-                  stroke="rgba(169, 193, 208, 0.18)"
-                  strokeWidth="1.5"
-                />
-              </svg>
-            </div>
+      <div className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-5 sm:space-y-6">
+        {/* Badge Line Accent */}
+        <RevealOnScroll variant="fade">
+          <div className="inline-flex items-center gap-3">
+            <span className="w-8 h-0.5 bg-[#78B9F5]" />
+            <span className="text-xs sm:text-sm font-semibold tracking-wider text-gray-200">
+              Your Global Journey Awaits
+            </span>
+            <span className="w-8 h-0.5 bg-[#78B9F5]" />
+          </div>
+        </RevealOnScroll>
 
-            {/* Flowing Glass Sheen Texture */}
-            <div className="absolute inset-0 bg-gradient-to-tr from-white/[0.02] via-white/[0.04] to-transparent pointer-events-none" />
+        {/* Headline */}
+        <RevealOnScroll variant="left" delay={50}>
+          <h2 className="font-display text-3xl sm:text-5xl lg:text-6xl font-extrabold text-white tracking-tight leading-tight text-balance">
+            Ready to Start Your{" "}
+            <span className="text-[#78B9F5]">Global Journey?</span>
+          </h2>
+        </RevealOnScroll>
 
-            <div className="relative z-10 max-w-2xl space-y-4 sm:space-y-6">
-              <div className="inline-flex items-center gap-2 px-3 sm:px-3.5 py-1 sm:py-1.5 rounded-full bg-white/10 backdrop-blur-xs border border-white/15 text-[11px] sm:text-xs text-[#A9C1D0] font-medium shadow-2xs">
-                <ShieldCheck className="w-3.5 h-3.5" />
-                <span>Compliant & Confidential Assessment</span>
-              </div>
+        {/* Short Supporting Text */}
+        <RevealOnScroll variant="up" delay={100}>
+          <p className="text-sm sm:text-base lg:text-lg text-gray-200 max-w-2xl mx-auto leading-relaxed text-pretty font-normal">
+            Book a consultation with our team and discover the right pathway for your future.
+          </p>
+        </RevealOnScroll>
 
-              <h2 className="font-display text-2xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-white leading-[1.15] text-balance">
-                Begin Your Global Relocation With Experienced Guidance
-              </h2>
-
-              <p className="text-xs sm:text-base text-[#E7EAEC]/80 leading-relaxed text-pretty">
-                Every successful visa application begins with a rigorous, honest profile assessment. Send us your inquiry via WhatsApp to discuss your eligibility, timelines, and documentation.
-              </p>
-
-              <div className="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-4">
-                <a
-                  href={getWhatsAppUrl()}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-2.5 bg-[#F7F5F0] hover:bg-white text-[#29333A] font-semibold text-xs sm:text-base px-6 py-3.5 sm:px-8 sm:py-4 rounded-full transition-all shadow-md active:scale-95 tap-feedback sm:hover:-translate-y-0.5"
-                >
-                  <MessageCircle className="w-4 h-4 sm:w-5 sm:h-5 text-[#29333A]" />
-                  <span>Start Your Free Assessment</span>
-                  <ArrowUpRight className="w-4 h-4 text-[#6A8B9E]" />
-                </a>
-              </div>
-            </div>
+        {/* CTA Button */}
+        <RevealOnScroll variant="up" delay={150}>
+          <div className="pt-2">
+            <Link
+              href="/contact"
+              className="inline-flex items-center gap-2 bg-[#78B9F5] hover:bg-[#5EA7EE] text-[#0B1930] text-xs sm:text-sm font-bold px-8 py-3.5 rounded-full transition-all duration-300 shadow-xl hover:shadow-2xl active:scale-95 group"
+            >
+              <span>Book a Free Consultation</span>
+              <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+            </Link>
           </div>
         </RevealOnScroll>
       </div>

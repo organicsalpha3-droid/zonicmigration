@@ -9,13 +9,34 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        background: "#F7F5F0",
+        background: "#FFFFFF",
+        navy: {
+          DEFAULT: "#14243A",
+          midnight: "#14243A",
+          deep: "#0B1930",
+          dark: "#081220",
+        },
+        ice: {
+          DEFAULT: "#EAF2F7",
+          light: "#F0F6FA",
+          border: "#D6E4EE",
+        },
+        accent: {
+          DEFAULT: "#78B9F5",
+          hover: "#5EA7EE",
+          light: "#B8DBFA",
+        },
+        neutral: {
+          soft: "#F4F6F8",
+          body: "#667382",
+          border: "#E7EAEC",
+        },
         brand: {
           offwhite: "#F7F5F0",
           card: "#FFFFFF",
           iceblue: {
             DEFAULT: "#A9C1D0",
-            light: "#EAF2F6",
+            light: "#EAF2F7",
             muted: "#C5D8E4",
             dark: "#7B9EAE",
           },
@@ -29,8 +50,8 @@ const config: Config = {
         },
       },
       fontFamily: {
-        sans: ["var(--font-inter)", "sans-serif"],
-        display: ["var(--font-outfit)", "sans-serif"],
+        sans: ["Inter", "Manrope", "system-ui", "-apple-system", "sans-serif"],
+        display: ["Inter", "Manrope", "system-ui", "-apple-system", "sans-serif"],
       },
       boxShadow: {
         subtle: "0 2px 10px rgba(17, 20, 23, 0.04)",

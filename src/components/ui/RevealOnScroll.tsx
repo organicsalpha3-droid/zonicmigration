@@ -6,7 +6,7 @@ interface RevealOnScrollProps {
   children: React.ReactNode;
   className?: string;
   delay?: number; // milliseconds
-  variant?: "up" | "fade" | "scale";
+  variant?: "up" | "left" | "right" | "fade" | "scale";
   threshold?: number;
   as?: "div" | "section" | "article" | "li" | "span";
 }
@@ -16,7 +16,7 @@ export default function RevealOnScroll({
   className = "",
   delay = 0,
   variant = "up",
-  threshold = 0.08,
+  threshold = 0.05,
   as: Component = "div",
 }: RevealOnScrollProps) {
   const ref = useRef<HTMLElement | null>(null);
@@ -24,7 +24,7 @@ export default function RevealOnScroll({
 
   useEffect(() => {
     // If user prefers reduced motion, reveal immediately without animation
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       setIsVisible(true);
       return;
     }
@@ -32,33 +32,52 @@ export default function RevealOnScroll({
     const element = ref.current;
     if (!element) return;
 
-    if (!("IntersectionObserver" in window)) {
+    // If element is already in the viewport on mount, reveal it immediately
+    const rect = element.getBoundingClientRect();
+    if (rect.top < window.innerHeight + 80 && rect.bottom > -80) {
+      setIsVisible(true);
+      return;
+    }
+
+    if (typeof window === "undefined" || !("IntersectionObserver" in window)) {
       setIsVisible(true);
       return;
     }
 
     const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setIsVisible(true);
-          observer.unobserve(element);
-        }
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            setIsVisible(true);
+            observer.unobserve(entry.target);
+          }
+        });
       },
       {
-        threshold: 0.02,
-        rootMargin: "0px 0px 80px 0px",
+        threshold: 0,
+        rootMargin: "0px 0px 100px 0px",
       }
     );
 
     observer.observe(element);
 
+    // Liveness fallback: ensure element is never stuck hidden
+    const fallbackTimer = setTimeout(() => {
+      setIsVisible(true);
+    }, 1200);
+
     return () => {
+      clearTimeout(fallbackTimer);
       observer.disconnect();
     };
   }, [threshold]);
 
   const variantClass =
-    variant === "fade"
+    variant === "left"
+      ? "reveal-left"
+      : variant === "right"
+      ? "reveal-right"
+      : variant === "fade"
       ? "reveal-fade"
       : variant === "scale"
       ? "reveal-scale"

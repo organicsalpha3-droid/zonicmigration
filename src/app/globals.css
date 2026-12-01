@@ -3,23 +3,25 @@
 @tailwind utilities;
 
 :root {
-  --background: #F7F5F0;
-  --foreground: #111417;
-  --slate: #29333A;
-  --iceblue: #A9C1D0;
-  --border: #E7EAEC;
+  --background: #FFFFFF;
+  --foreground: #14243A;
+  --navy: #14243A;
+  --deep-navy: #0B1930;
+  --iceblue: #EAF2F7;
+  --accent: #78B9F5;
+  --border: #DCE7EE;
 }
 
 html {
   scroll-behavior: smooth;
-  background-color: #F7F5F0;
-  color: #111417;
+  background-color: #0B1930;
+  color: #14243A;
   overflow-x: hidden;
 }
 
 body {
-  background-color: #F7F5F0;
-  color: #111417;
+  background-color: #FFFFFF;
+  color: #14243A;
   min-height: 100vh;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
@@ -218,9 +220,17 @@ body {
 /* Scroll-triggered Entrance Animations */
 .reveal-init {
   opacity: 0;
-  transform: translateY(22px);
-  transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1), transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+  transform: translateY(24px);
+  transition: opacity 0.75s cubic-bezier(0.16, 1, 0.3, 1), transform 0.75s cubic-bezier(0.16, 1, 0.3, 1);
   will-change: opacity, transform;
+}
+
+.reveal-init.reveal-left {
+  transform: translateX(-32px);
+}
+
+.reveal-init.reveal-right {
+  transform: translateX(32px);
 }
 
 .reveal-init.reveal-fade {
@@ -228,12 +238,35 @@ body {
 }
 
 .reveal-init.reveal-scale {
-  transform: scale(0.96);
+  transform: scale(0.95);
 }
 
 .reveal-active {
   opacity: 1 !important;
-  transform: translateY(0) scale(1) !important;
+  transform: translate(0, 0) scale(1) !important;
+}
+
+/* Image Zoom Hover & Card Micro-Interactions */
+.img-zoom-container {
+  overflow: hidden;
+}
+
+.img-zoom-container img {
+  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.img-zoom-container:hover img {
+  transform: scale(1.05);
+}
+
+.card-corporate-hover {
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.3s ease;
+}
+
+.card-corporate-hover:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 20px 40px -12px rgba(17, 20, 23, 0.08), 0 1px 3px 0 rgba(17, 20, 23, 0.04);
+  border-color: rgba(41, 51, 58, 0.25);
 }
 
 /* Page Load Hero Entrance Keyframes */
